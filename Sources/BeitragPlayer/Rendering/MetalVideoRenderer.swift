@@ -240,11 +240,16 @@ final class MetalVideoRenderer: NSObject, MTKViewDelegate {
 
     private static func buildPipeline(device: MTLDevice, pixelFormat: MTLPixelFormat) -> MTLRenderPipelineState? {
         let library: MTLLibrary?
-        if let defaultLib = try? device.makeDefaultLibrary(bundle: .module) {
+        if let shaderURL = Bundle.module.url(forResource: "Shaders", withExtension: "metal"),
+           let source = try? String(contentsOf: shaderURL, encoding: .utf8) {
+            do {
+                library = try device.makeLibrary(source: source, options: nil)
+            } catch {
+                print("BeitragPlayer: Failed to compile Shaders.metal: \(error)")
+                library = nil
+            }
+        } else if let defaultLib = try? device.makeDefaultLibrary(bundle: .module) {
             library = defaultLib
-        } else if let shaderURL = Bundle.module.url(forResource: "Shaders", withExtension: "metal"),
-                  let source = try? String(contentsOf: shaderURL, encoding: .utf8) {
-            library = try? device.makeLibrary(source: source, options: nil)
         } else {
             library = device.makeDefaultLibrary()
         }

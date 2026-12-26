@@ -17,7 +17,7 @@ let package = Package(
             name: "BeitragPlayer",
             path: "Sources/BeitragPlayer",
             resources: [
-                .process("Rendering/Shaders.metal")
+                .copy("Rendering/Shaders.metal")
             ],
             linkerSettings: [
                 .linkedFramework("AppKit"),
